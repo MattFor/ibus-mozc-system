@@ -109,13 +109,16 @@ context() {
     printf 'focus=%s' "$(timeout 2 xdotool getactivewindow getwindowname 2>/dev/null || echo '?')"
 }
 
+norepeat() {
+    [ -n "$SWITCH_BIN" ] && [ -x "$SWITCH_BIN" ] && "$SWITCH_BIN" norepeat >/dev/null 2>&1 9>&-
+
+    return 0
+}
+
 apply_xmodmap() {
     [ -f "$HOME/.Xmodmap" ] || return 0
     xmodmap "$HOME/.Xmodmap" 2>/dev/null
-
-    [ -n "$SWITCH_BIN" ] && [ -x "$SWITCH_BIN" ] && "$SWITCH_BIN" norepeat >/dev/null 2>&1
-
-    return 0
+    norepeat
 }
 
 xmodmap_dropped() {
@@ -325,6 +328,9 @@ while :; do
         # shellcheck disable=SC2088 # a literal ~ in the message
         [ "$elapsed" -gt "$LOGIN_PHASE" ] && log "~/.Xmodmap was dropped at ${elapsed}s (layout re-asserted?); re-applying"
         apply_xmodmap
+    else
+        # A keyboard that appears mid-session keeps the remaps but repeats every key again.
+        norepeat
     fi
 
     # Catches an ibus-x11 that is alive but no longer owns the @server=ibus selection, which pgrep cannot see.
