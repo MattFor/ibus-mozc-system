@@ -221,10 +221,10 @@ desktop_home() { printf '%s/applications\n' "${XDG_DATA_HOME:-$HOME/.local/share
 find_desktop_system() {
     old_ifs="$IFS"
     IFS=:
-    for dir in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+    for data_dir in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
         IFS="$old_ifs"
-        if [ -f "$dir/applications/$1.desktop" ]; then
-            printf '%s\n' "$dir/applications/$1.desktop"
+        if [ -f "$data_dir/applications/$1.desktop" ]; then
+            printf '%s\n' "$data_dir/applications/$1.desktop"
             return 0
         fi
         IFS=:
