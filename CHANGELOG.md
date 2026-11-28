@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.5] - 20:09 CET 28-11-2026
+
+### Fixed
+
+- A held switch key no longer repeats after a keyboard is plugged in or re-created mid-session. The
+  new keyboard kept the key remaps but repeated every key again, and `ibus-mozc-init --watch` only
+  turned auto-repeat off after the remaps were lost; it now does so on every check.
+- `ime-launch --unwrap-desktop` unwraps an entry again that was wrapped by hand or by an older
+  version and has no system entry of the same name. It tried to write under `/usr/share`, failed
+  with "Permission denied" and left the entry wrapped.
+
 ## [1.2.4] - 09:01 CET 16-11-2026
 
 ### Fixed
@@ -61,6 +72,7 @@
 
 Initial release.
 
+[1.2.5]: https://github.com/MattFor/ibus-mozc-system/releases/tag/v1.2.5
 [1.2.4]: https://github.com/MattFor/ibus-mozc-system/releases/tag/v1.2.4
 [1.2.3]: https://github.com/MattFor/ibus-mozc-system/releases/tag/v1.2.3
 [1.2.2]: https://github.com/MattFor/ibus-mozc-system/releases/tag/v1.2.2
