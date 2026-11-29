@@ -44,8 +44,8 @@ jobs:
 
       - name: Shell
         run: |
-          shellcheck ibus-mozc-init ime-launch install kana-toggle kana-width
-          shfmt -d -i 4 -ci -bn ibus-mozc-init ime-launch install kana-toggle kana-width
+          shellcheck ibus-mozc-init ibus-x11-build ime-launch install kana-toggle kana-width
+          shfmt -d -i 4 -ci -bn ibus-mozc-init ibus-x11-build ime-launch install kana-toggle kana-width
 
       - name: Prettier
         run: npx --yes prettier@3.9.6 --check .

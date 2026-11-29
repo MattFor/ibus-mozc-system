@@ -34,6 +34,7 @@ It does not replace IBus or Mozc. It fills the gaps between IBus, Mozc, X11 and 
 | `ime-launch`          | Runs a program on the IM route it actually works with           |
 | `ibus-candidate-tidy` | Parks the empty candidate box IBus leaves on screen             |
 | `mozc-keymap`         | Reads/writes Mozc's custom keymap without the GUI               |
+| `ibus-x11-build`      | Builds `ibus-x11` with a fix for its XIM window leak (optional) |
 | `mozc/keymap.tsv`     | The Mozc keymap the kana switching depends on                   |
 | `Xmodmap`             | Installed as `~/.Xmodmap`                                       |
 | `install`             | Installs all of the above for the current user                  |
@@ -326,6 +327,9 @@ kana-switch norepeat              # disable auto-repeat on the shortcut keys and
 kana-switch --verbose toggle      # narrate one press
 
 mozc-keymap show|diff FILE|apply FILE [--restart]|reload
+
+ibus-x11-build [--force]          # build the fixed XIM server for the installed ibus
+ibus-x11-build --patch            # print the fix
 ```
 
 ### Files
@@ -337,6 +341,7 @@ mozc-keymap show|diff FILE|apply FILE [--restart]|reload
 ~/.local/share/flatpak/overrides/<app>   per-app route for a Chromium-shaped flatpak
 ~/.local/state/ibus-mozc-init.log        startup, repair and health events
 ~/.local/state/ibus-x11.log              XIM server output
+~/.local/libexec/ibus-x11[.version]      ibus-x11-build's XIM server, and the ibus it was built for
 ~/.local/state/ibus-daemon.log           fallback daemon start
 $XDG_RUNTIME_DIR/ibus-mozc-init.lock
 $XDG_RUNTIME_DIR/mozc-kana-state[.lock|.follow.lock]
@@ -370,6 +375,11 @@ Engine wrong. `ibus engine` should say `mozc-jp`; run `ibus-mozc-init`. If it ke
 `ibus-x11` missing. Run `ibus-mozc-init`. If it dies again see `~/.local/state/ibus-x11.log` - that file exists
 because `ibus-daemon` starts the XIM server with both descriptors on `/dev/null`. Set `IBUS_X11_BIN` if it lives
 somewhere unusual.
+
+The desktop slows down after days of uptime. Stock `ibus-x11` keeps a hidden 1x1 window for every XIM client that
+exited without `XCloseIM()`, until it restarts: count them with `xwininfo -root -children | grep -c '1x1+0+0'`.
+`ibus-x11-build` builds a fixed server; `ibus-mozc-init` uses it from the next login while it matches the installed
+ibus, and logs a note when an ibus update makes it stale. Run `ibus-x11-build` again after that update.
 
 `XOpenIM()` fails while `ibus-daemon` runs. `ibus-health`; look at `XIM selection` and `XOpenIM()`. A stale
 `@server=ibus` advertisement makes `ps` look fine while every XIM client fails. The watcher's deep probe covers it.

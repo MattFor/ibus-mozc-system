@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+
+# Build ibus-x11 with a fix for its XIM window leak into ~/.local/libexec/ibus-x11.
+#
+#   ibus-x11-build            build it for the installed ibus, unless that build is already there
+#   ibus-x11-build --force    build it again
+#   ibus-x11-build --patch    print the patch
+#
+# Stock ibus-x11 keeps a 1x1 window and a connection for every XIM client that exits without XCloseIM(), which
+# most do, until it restarts. After a few days that is thousands of windows, and everything that walks the window
+# tree slows down with them. The patch below frees the connection when the client's window is destroyed.
+# ibus-mozc-init runs this build instead of the stock server while it matches the installed ibus, from its next
+# start of the XIM server (the next login). Needs curl, patch, a C compiler, make, and the GTK 3 and X11
+# development files.
+
+set -euo pipefail
+
+patch_text() {
+    cat <<'PATCH'
+--- a/util/IMdkit/i18nX.c
++++ b/util/IMdkit/i18nX.c
+@@ -34,6 +34,7 @@
+ #include <assert.h>
+ #include <stddef.h>
+ #include <limits.h>
++#include <string.h>
+ #include <X11/Xlib.h>
+ #include <X11/Xatom.h>
+ #include "FrameMgr.h"
+@@ -50,6 +51,7 @@
+ static Bool WaitXConnectMessage (Display*, Window,
+                                  XEvent*, XPointer);
+ static Bool WaitXIMProtocol (Display*, Window, XEvent*, XPointer);
++static Bool WaitXClientDestroy (Display*, Window, XEvent*, XPointer);
+ 
+ static XClient *NewXClient (Xi18n i18n_core, Window new_client)
+ {
+@@ -229,6 +231,17 @@
+                             ClientMessage,
+                             WaitXIMProtocol,
+                             (XPointer)ims);
++    if (x_client) {
++        /* A client can exit without XCloseIM(), so watch its window to
++         * notice and free the connection and accept_win. */
++        XSelectInput (dpy, new_client, StructureNotifyMask);
++        _XRegisterFilterByType (dpy,
++                                new_client,
++                                DestroyNotify,
++                                DestroyNotify,
++                                WaitXClientDestroy,
++                                (XPointer)ims);
++    }
+     event.xclient.type = ClientMessage;
+     event.xclient.display = dpy;
+     event.xclient.window = new_client;
+@@ -454,6 +467,10 @@
+                         x_client->accept_win,
+                         WaitXIMProtocol,
+                         (XPointer)ims);
++    _XUnregisterFilter (dpy,
++                        x_client->client_win,
++                        WaitXClientDestroy,
++                        (XPointer)ims);
+     XFree (x_client);
+     _Xi18nDeleteClient (i18n_core, connect_id);
+     return True;
+@@ -530,3 +547,41 @@
+     /*endif*/
+     return False;
+ }
++
++static Bool WaitXClientDestroy (Display *dpy,
++                                Window win,
++                                XEvent *ev,
++                                XPointer client_data)
++{
++    XIMS ims = (XIMS) client_data;
++    Xi18n i18n_core = ims->protocol;
++    Xi18nClient *client;
++
++    if (ev->xdestroywindow.window != win)
++        return False;
++    /*endif*/
++    for (client = i18n_core->address.clients;
++         client != NULL;
++         client = client->next) {
++        XClient *x_client = (XClient *) client->trans_rec;
++        CARD16 connect_id = client->connect_id;
++        IMProtocol call_data;
++
++        if (x_client == NULL || x_client->client_win != win)
++            continue;
++        /*endif*/
++        /* The client is gone without XIM_CLOSE or XIM_DISCONNECT:
++         * let the server free its input contexts, then drop the
++         * connection.  No reply is sent, nobody would read it. */
++        memset (&call_data, 0, sizeof (IMProtocol));
++        call_data.major_code = XIM_DISCONNECT;
++        call_data.any.connect_id = connect_id;
++        if (i18n_core->address.improto)
++            i18n_core->address.improto (ims, &call_data);
++        /*endif*/
++        i18n_core->methods.disconnect (ims, connect_id);
++        return True;
++    }
++    /*endfor*/
++    return False;
++}
+PATCH
+}
+
+self=$(readlink -f "$0")
+out=$HOME/.local/libexec
+case ${1:-} in
+    '' | --force) ;;
+    --patch)
+        patch_text
+        exit 0
+        ;;
+    --help | -h)
+        sed -n '3,/^$/p' "$self" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+    *)
+        echo "ibus-x11-build: unknown option $1 (try --help)" >&2
+        exit 2
+        ;;
+esac
+
+ver=$(ibus-daemon --version 2>/dev/null | awk '{print $NF}')
+[ -n "$ver" ] || {
+    echo "ibus-x11-build: ibus-daemon not found" >&2
+    exit 1
+}
+if [ "${1:-}" != --force ] && [ -x "$out/ibus-x11" ] && [ "$(cat "$out/ibus-x11.version" 2>/dev/null)" = "$ver" ]; then
+    echo "ibus-x11-build: ibus-x11 $ver is already built"
+    exit 0
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+tarball=ibus-$ver.tar.gz
+url=https://github.com/ibus/ibus/releases/download/$ver/$tarball
+curl -fsSL -o "$work/$tarball" "$url"
+sum=$(curl -fsSL "$url.sum" | awk '$1 == "sha256sum" { print $2 }')
+[ -n "$sum" ] || {
+    echo "ibus-x11-build: no checksum published for $tarball" >&2
+    exit 1
+}
+echo "$sum  $work/$tarball" | sha256sum -c --quiet
+
+tar -xzf "$work/$tarball" -C "$work"
+cd "$work/ibus-$ver"
+patch_text | patch -p1 --quiet
+# Only libibus (static, so the binary stands alone), IMdkit and the XIM server get built.
+./configure --prefix=/usr --libexecdir=/usr/libexec --sysconfdir=/etc --disable-shared --enable-static \
+    --disable-gtk2 --disable-gtk4 --disable-wayland --disable-appindicator --disable-introspection --disable-vala \
+    --disable-gtk-doc --disable-memconf --disable-dconf --disable-setup --disable-ui --disable-engine \
+    --disable-libnotify --disable-emoji-dict --disable-unicode-dict --disable-tests --disable-nls \
+    --disable-systemd-services >"$work/build.log" 2>&1 || {
+    tail -30 "$work/build.log"
+    exit 1
+}
+for d in src util/IMdkit client/x11; do
+    make -j"$(nproc)" -C "$d" >>"$work/build.log" 2>&1 || {
+        tail -30 "$work/build.log"
+        exit 1
+    }
+done
+install -Dm755 client/x11/ibus-x11 "$out/ibus-x11"
+echo "$ver" >"$out/ibus-x11.version"
+echo "ibus-x11-build: built ibus-x11 $ver into $out/ibus-x11; ibus-mozc-init uses it from its next XIM start"

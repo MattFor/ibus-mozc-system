@@ -17,7 +17,7 @@ AUTOSTART="$HOME/.config/autostart"
 XMODMAP="$HOME/.Xmodmap"
 STAMP="$(date +%Y%m%d%H%M%S)"
 
-SCRIPTS="kana-switch kana-toggle kana-width ibus-mozc-init ibus-health ibus-candidate-tidy mozc-keymap ime-launch ime-probe"
+SCRIPTS="kana-switch kana-toggle kana-width ibus-mozc-init ibus-health ibus-candidate-tidy mozc-keymap ime-launch ime-probe ibus-x11-build"
 
 DO_KEYMAP=0
 DO_SHORTCUTS=0

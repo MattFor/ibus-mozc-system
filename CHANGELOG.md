@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `ibus-x11-build` builds `ibus-x11` with a fix for its XIM window leak. The stock server keeps a hidden
+  window for every XIM program that exits without closing its input method, until it restarts; after a
+  few days that is thousands of windows, and everything that walks the window tree slows down with
+  them. `ibus-x11-build --patch` prints the fix.
+
+### Changed
+
+- `ibus-mozc-init` runs the server from `ibus-x11-build` instead of the stock one while it was built for
+  the installed ibus, and logs a note when an ibus update leaves it behind.
+
 ## [1.2.5] - 20:09 CET 28-11-2026
 
 ### Fixed

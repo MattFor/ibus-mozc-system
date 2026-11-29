@@ -36,10 +36,15 @@ MAX_SESSION_FIXES=3 # Daemon restarts allowed to claim the session bus name
 WATCH=0
 [ "$1" = "--watch" ] && WATCH=1
 
-# Where's ibus-x11?
+# Where's ibus-x11? ibus-x11-build's server comes first while it matches the installed ibus: it frees what clients
+# that exit without XCloseIM() leave behind, which the stock one keeps until it restarts.
+IBUS_VER=$(ibus-daemon --version 2>/dev/null | awk '{print $NF}')
+PATCHED_XIM="$HOME/.local/libexec/ibus-x11"
+[ -n "$IBUS_VER" ] && [ "$(cat "$PATCHED_XIM.version" 2>/dev/null)" = "$IBUS_VER" ] || PATCHED_XIM=""
 XIM_BIN=""
 for candidate in \
     "$IBUS_X11_BIN" \
+    "$PATCHED_XIM" \
     /usr/libexec/ibus-x11 \
     /usr/lib/ibus/ibus-x11 \
     /usr/lib64/ibus/ibus-x11 \
@@ -228,6 +233,8 @@ ensure_session_bus() {
 
 log "Start (watch=$WATCH)"
 [ -n "$XIM_BIN" ] || log "WARNING: ibus-x11 not found in any known location"
+[ -z "$PATCHED_XIM" ] && [ -x "$HOME/.local/libexec/ibus-x11" ] \
+    && log "NOTE: ~/.local/libexec/ibus-x11 is not built for ibus $IBUS_VER, using the stock one; run ibus-x11-build"
 
 session_fixes=0
 
