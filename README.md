@@ -6,6 +6,8 @@
 
 Scripts and X11/XFCE configuration for Japanese input with IBus and Mozc on a keyboard with no dedicated Japanese keys.
 
+![Mozc converting nihongo to 日本語 in Mousepad, with the IBus candidate window open](docs/images/candidate-window.png)
+
 ## Features
 
 Two keys, two axes. Right Ctrl switches hiragana ↔ katakana; Insert switches full-width ↔ half-width. One press
