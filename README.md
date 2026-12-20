@@ -321,7 +321,7 @@ ime-launch --route xim PROGRAM    # force XIM
 ime-launch --detect PROGRAM       # print the route, change nothing
 ime-launch --wrap-desktop NAME    # route NAME.desktop through ime-launch
 ime-launch --unwrap-desktop NAME  # undo that
-ime-launch --wrap-all [--dry-run] # every entry that needs it, flatpaks included
+ime-launch --wrap-all [--dry-run] # every entry that needs it, Flatpak or not
 
 kana-switch toggle|width|hiragana|katakana|half-katakana
 kana-switch status                # the global input state, and how far to trust it
