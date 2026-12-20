@@ -6,7 +6,7 @@
 
 Scripts and X11/XFCE configuration for Japanese input with IBus and Mozc on a keyboard with no dedicated Japanese keys.
 
-![Mozc converting nihongo to 日本語 in Mousepad, with the IBus candidate window open](docs/images/candidate-window.png)
+![Mousepad with lines typed in hiragana, kanji, full-width and half-width katakana and the candidate list open for 漢字変換, next to a terminal where kana-toggle and kana-width step the input mode through hiragana, katakana and half-width katakana](docs/images/showcase.png)
 
 ## Features
 
@@ -26,7 +26,7 @@ It does not replace IBus or Mozc. It fills the gaps between IBus, Mozc, X11 and 
 ### Parts
 
 | File                  | Purpose                                                         |
-| --------------------- | --------------------------------------------------------------- |
+|-----------------------|-----------------------------------------------------------------|
 | `kana-switch`         | The kana switch, and the follower that tracks the global state  |
 | `kana-toggle`         | `kana-switch toggle` - Right Ctrl                               |
 | `kana-width`          | `kana-switch width` - Insert                                    |
@@ -97,7 +97,7 @@ layout.
 Settings -> Keyboard -> Application Shortcuts:
 
 | Command       | Key (shown as the keysym) |
-| ------------- | ------------------------- |
+|---------------|---------------------------|
 | `kana-toggle` | Right Ctrl (`Katakana`)   |
 | `kana-width`  | Insert (`Hiragana`)       |
 
@@ -120,7 +120,7 @@ Menu       -> English <-> Japanese
 ```
 
 | Do this                                         | Expect                |
-| ----------------------------------------------- | --------------------- |
+|-------------------------------------------------|-----------------------|
 | type `ka`, Right Ctrl, type `ki`                | かキ                  |
 | from katakana: type `ka`, Right Ctrl, type `ki` | カき                  |
 | katakana: Insert, type `ka`                     | ｶ                     |
@@ -138,7 +138,7 @@ Every application reaches IBus by one of these routes. The carrier is injected w
 arrives as an ordinary key press whichever route the focused window uses.
 
 | Route                          | Applications                                          | Status           |
-| ------------------------------ | ----------------------------------------------------- | ---------------- |
+|--------------------------------|-------------------------------------------------------|------------------|
 | GTK3 `im-ibus.so`              | GTK3, Firefox, VTE terminals                          | works            |
 | Qt `libibusplatform…plugin.so` | Qt5, Qt6                                              | works            |
 | XIM via `ibus-x11`             | SDL games, Steam overlay, Java/Swing, Wine, legacy Qt | works            |
@@ -148,6 +148,8 @@ arrives as an ordinary key press whichever route the focused window uses.
 | GTK4 `libim-ibus.so`           | GTK4 (zenity, GNOME apps)                             | works, see below |
 
 `ibus-health` reports the stack. `ime-probe` reports one application against it.
+
+![ibus-health on a working session: the engine, ibus-x11, the XIM checks, the input state from Mozc, the environment and the IM module for each toolkit, and one warning with the command that fixes it](docs/images/ibus-health.png)
 
 ```text
        win      pid  class                  route
@@ -228,7 +230,7 @@ XIM already, through SDL or Wine, and neither reads that variable.
 #### Custom launcher parameters
 
 | Parameter                           | Does                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------- |
+|-------------------------------------|------------------------------------------------------------------------|
 | `ime-launch PROG [ARGS...]`         | runs PROG on the route it needs, and nothing else on it                |
 | `ime-launch --route xim\|ibus PROG` | forces one, for a program the detection gets wrong                     |
 | `ime-launch --detect PROG`          | prints `route<TAB>resolved-path`, starts nothing                       |
@@ -274,7 +276,7 @@ flatpak override --user --reset <app>                   # what undoes it
 #### Fullscreen and games
 
 | Case                                      | Typing Japanese | Right Ctrl (XFCE global grab) |
-| ----------------------------------------- | --------------- | ----------------------------- |
+|-------------------------------------------|-----------------|-------------------------------|
 | fullscreen, no keyboard grab              | works           | fires                         |
 | fullscreen + exclusive seat keyboard grab | works           | fires                         |
 
