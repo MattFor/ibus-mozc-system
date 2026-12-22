@@ -107,7 +107,14 @@ running() { pgrep -u "$UID_" -x "$1" >/dev/null 2>&1; }
 engine_now() { timeout "$CALL_TIMEOUT" ibus engine 2>/dev/null; }
 set_engine() { timeout "$CALL_TIMEOUT" ibus engine "$ENGINE" >/dev/null 2>&1; }
 
-x_alive() { xset q >/dev/null 2>&1; }
+# A busy server can refuse one connection; it is gone when it refuses five in a row.
+x_alive() {
+    for _ in 1 2 3 4 5; do
+        x_error="$(xset q 2>&1 >/dev/null)" && return 0
+        sleep 2 9>&-
+    done
+    return 1
+}
 
 context() {
     command -v xdotool >/dev/null 2>&1 || return 0
@@ -303,7 +310,7 @@ while :; do
 
     # The session is over when the X server goes.
     if ! x_alive; then
-        log "X server gone after ${elapsed}s ($engine_fixes engine / $xim_fixes XIM repair(s)); exiting"
+        log "X server gone after ${elapsed}s ($engine_fixes engine / $xim_fixes XIM repair(s)): $x_error; exiting"
         exit 0
     fi
 

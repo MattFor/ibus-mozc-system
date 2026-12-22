@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `ibus-mozc-init --watch` no longer ends when the X server refuses a single connection while the
+  session still runs. It now asks five times in ten seconds, and logs the error when it ends.
+
 ## [1.3.0] - 00:49 CET 30-11-2026
 
 ### Added
