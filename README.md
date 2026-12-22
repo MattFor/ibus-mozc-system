@@ -6,7 +6,7 @@
 
 Scripts and X11/XFCE configuration for Japanese input with IBus and Mozc on a keyboard with no dedicated Japanese keys.
 
-![Mousepad with lines typed in hiragana, kanji, full-width and half-width katakana and the candidate list open for 漢字変換, next to a terminal where kana-toggle and kana-width step the input mode through hiragana, katakana and half-width katakana](docs/images/showcase.png)
+![Typing Japanese in Mousepad: にほんご becomes 日本語 with Space, Right Ctrl switches to カタカナ, Insert to half-width ｶﾀｶﾅ, and Right Ctrl back to ひらがな](docs/images/showcase.gif)
 
 ## Features
 
@@ -149,7 +149,7 @@ arrives as an ordinary key press whichever route the focused window uses.
 
 `ibus-health` reports the stack. `ime-probe` reports one application against it.
 
-![ibus-health on a working session: the engine, ibus-x11, the XIM checks, the input state from Mozc, the environment and the IM module for each toolkit, and one warning with the command that fixes it](docs/images/ibus-health.png)
+![ibus-health on a working session: the engine, ibus-x11, the XIM checks, the input state from Mozc, the environment and the IM module for each toolkit, and the result: healthy](docs/images/ibus-health.png)
 
 ```text
        win      pid  class                  route
