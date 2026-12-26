@@ -123,7 +123,7 @@ fi
 if [ "$DO_SHORTCUTS" = 1 ]; then
     say "Creating XFCE keyboard shortcuts"
     if ! command -v xfconf-query >/dev/null 2>&1; then
-        say "  xfconf-query not found; add the shortcuts by hand (look at README)"
+        say "  xfconf-query not found; add the shortcuts by hand (look at docs/guide.md)"
     else
         for pair in "Katakana:kana-toggle" "Hiragana:kana-width"; do
             key="${pair%%:*}"
